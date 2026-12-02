@@ -10,7 +10,7 @@
 # Existing deployments: run once, then store the printed app password as
 # NEXTCLOUD_PROJECT_MOUNT_APP_PASSWORD in the deployment .env:
 #   docker exec -u www-data -e CREATE_APP_PASSWORD=1 nextcloud--nextcloud--app \
-#     bash /docker-entrypoint-hooks.d/post-installation/create-project-mount-user.sh
+#     bash /docker-entrypoint-hooks.d/post-installation/50-create-project-mount-user.sh
 
 set -euo pipefail
 

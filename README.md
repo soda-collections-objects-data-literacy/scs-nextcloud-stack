@@ -121,6 +121,16 @@ The stack includes post-installation hooks that run after Nextcloud initializati
 
 Place your hook scripts in `hooks/post-installation/` with `.sh` extension and executable permissions.
 
+The image runs them once, as `www-data`, sorted by name, and stops at the first
+script that fails; Nextcloud then counts as installed and the rest never runs.
+The number prefix sets the order: `10` base configuration, `2x` apps, `3x` the
+login apps, `40` the SSO provider (needs `30` and `31`), `50` the project mount
+user. To finish a failed first run, run the remaining scripts in that order:
+
+```bash
+docker exec -u www-data nextcloud--nextcloud--app bash /docker-entrypoint-hooks.d/post-installation/<script>.sh
+```
+
 ## Troubleshooting
 
 ### Check container status:

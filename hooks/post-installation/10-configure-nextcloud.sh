@@ -10,15 +10,15 @@ if [ -z "${NEXTCLOUD_DOMAIN}" ]; then
     exit 1
 fi
 
-# Check if ONLYOFFICE_DOMAIN is set.
-if [ -z "${NEXTCLOUD_ONLYOFFICE_DOMAIN}" ]; then
+# Check if ONLYOFFICE_DOMAIN is set (docker-compose.yml passes the unprefixed names).
+if [ -z "${ONLYOFFICE_DOMAIN:-}" ]; then
     echo "Error: ONLYOFFICE_DOMAIN environment variable is not set."
     exit 1
 fi
 
-# Check if NEXTCLOUD_ONLYOFFICE_DOCUMENT_SERVER_DOMAIN is set.
-if [ -z "${NEXTCLOUD_ONLYOFFICE_DOCUMENT_SERVER_DOMAIN}" ]; then
-    echo "Error: NEXTCLOUD_ONLYOFFICE_DOCUMENT_SERVER_DOMAIN environment variable is not set."
+# Check if ONLYOFFICE_DOCUMENT_SERVER_DOMAIN is set.
+if [ -z "${ONLYOFFICE_DOCUMENT_SERVER_DOMAIN:-}" ]; then
+    echo "Error: ONLYOFFICE_DOCUMENT_SERVER_DOMAIN environment variable is not set."
     exit 1
 fi
 
@@ -54,7 +54,7 @@ php /var/www/html/occ config:system:delete trusted_domains
 php /var/www/html/occ config:system:set trusted_domains 0 --value="localhost"
 php /var/www/html/occ config:system:set trusted_domains 1 --value="${NEXTCLOUD_DOMAIN}"
 php /var/www/html/occ config:system:set trusted_domains 2 --value="${NEXTCLOUD_NEXTCLOUD_REVERSE_PROXY_DOMAIN}"
-# Note: OnlyOffice document server domain (${NEXTCLOUD_ONLYOFFICE_DOMAIN}) should NOT be in trusted domains.
+# Note: OnlyOffice document server domain (${ONLYOFFICE_DOMAIN}) should NOT be in trusted domains.
 # Only add domains that users access Nextcloud from.
 
 # Konfiguriere Trusted-Proxies und Forwarded-Headers (behebt die Reverse-Proxy-Sicherheitswarnung).
@@ -81,7 +81,7 @@ php /var/www/html/occ config:system:set default_phone_region --value="${NEXTCLOU
 php /var/www/html/occ config:app:set core well-known.config --value='{"webfinger":"OCA\\Federation\\Controller\\FederationController", "nodeinfo":"OCA\\Federation\\Controller\\FederationController", "caldav":"OCA\\DAV\\Controller\\CalDAVController", "carddav":"OCA\\DAV\\Controller\\CardDAVController"}'
 
 # Konfiguriere E-Mail (falls env vars gesetzt sind).
-if [ -n "${NEXTCLOUD_MAIL_MODE}" ] && [ -n "${NEXTCLOUD_MAIL_SMTP_HOST}" ]; then
+if [ -n "${NEXTCLOUD_MAIL_MODE:-}" ] && [ -n "${NEXTCLOUD_MAIL_SMTP_HOST:-}" ]; then
     echo "Konfiguriere E-Mail-Server..."
 
     # Mail mode (smtp, sendmail, php).
@@ -96,22 +96,22 @@ if [ -n "${NEXTCLOUD_MAIL_MODE}" ] && [ -n "${NEXTCLOUD_MAIL_SMTP_HOST}" ]; then
         php /var/www/html/occ config:system:set mail_smtpsecure --value="${NEXTCLOUD_MAIL_SMTP_SECURE:-tls}"
 
         # SMTP authentication.
-        if [ "${NEXTCLOUD_MAIL_SMTP_AUTH}" = "1" ] && [ -n "${NEXTCLOUD_MAIL_SMTP_USERNAME}" ]; then
+        if [ "${NEXTCLOUD_MAIL_SMTP_AUTH:-0}" = "1" ] && [ -n "${NEXTCLOUD_MAIL_SMTP_USERNAME:-}" ]; then
             php /var/www/html/occ config:system:set mail_smtpauth --value=1 --type=integer
             php /var/www/html/occ config:system:set mail_smtpname --value="${NEXTCLOUD_MAIL_SMTP_USERNAME}"
-            php /var/www/html/occ config:system:set mail_smtppassword --value="${NEXTCLOUD_MAIL_SMTP_PASSWORD}"
+            php /var/www/html/occ config:system:set mail_smtppassword --value="${NEXTCLOUD_MAIL_SMTP_PASSWORD:-}"
         else
             php /var/www/html/occ config:system:set mail_smtpauth --value=0 --type=integer
         fi
     fi
 
     # From address.
-    if [ -n "${NEXTCLOUD_MAIL_FROM_ADDRESS}" ]; then
+    if [ -n "${NEXTCLOUD_MAIL_FROM_ADDRESS:-}" ]; then
         php /var/www/html/occ config:system:set mail_from_address --value="${NEXTCLOUD_MAIL_FROM_ADDRESS}"
     fi
 
     # Domain.
-    if [ -n "${NEXTCLOUD_MAIL_DOMAIN}" ]; then
+    if [ -n "${NEXTCLOUD_MAIL_DOMAIN:-}" ]; then
         php /var/www/html/occ config:system:set mail_domain --value="${NEXTCLOUD_MAIL_DOMAIN}"
     fi
 
