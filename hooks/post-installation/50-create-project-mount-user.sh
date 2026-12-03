@@ -7,10 +7,12 @@
 # Jupyter, so the account only sees those folders. It never logs in
 # interactively; the sidecar authenticates with an app password.
 #
-# Existing deployments: run once, then store the printed app password as
-# NEXTCLOUD_PROJECT_MOUNT_APP_PASSWORD in the deployment .env:
-#   docker exec -u www-data -e CREATE_APP_PASSWORD=1 nextcloud--nextcloud--app \
-#     bash /docker-entrypoint-hooks.d/post-installation/50-create-project-mount-user.sh
+# The app password: run 01_scripts/scs-nextcloud-stack/setup-project-mount-password.bash
+# in the deployment (also on existing deployments). It calls this hook with
+# CREATE_APP_PASSWORD=1, which makes the hook print one new app password as its
+# last line, writes it as NEXTCLOUD_PROJECT_MOUNT_APP_PASSWORD into .env and
+# recreates the Manager. Every call with CREATE_APP_PASSWORD=1 adds another app
+# password to the account, so do not run it by hand next to the script.
 
 set -euo pipefail
 
